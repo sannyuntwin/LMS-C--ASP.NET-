@@ -1,0 +1,58 @@
+<app-page-header title="Course Detail" subtitle="Catalog Workspace"></app-page-header>
+
+<app-ui-card>
+  <a class="back-link" routerLink="/courses">← Back to courses</a>
+
+  @if (isLoading) {
+    <p class="loading">Loading course detail...</p>
+  } @else if (errorMessage.length > 0) {
+    <p class="error">{{ errorMessage }}</p>
+    <p class="hint">Try opening another course from the courses list.</p>
+  } @else if (course) {
+    <div class="header">
+      <h2>{{ course.title }}</h2>
+      <span class="status">{{ course.status }}</span>
+    </div>
+
+    <p class="code"><strong>Code:</strong> {{ course.code }}</p>
+    <p class="description">{{ course.description }}</p>
+
+    <div class="enroll-section">
+      <button
+        class="enroll-button"
+        type="button"
+        [disabled]="isEnrolling || hasEnrolledSuccessfully"
+        (click)="onEnroll()"
+      >
+        @if (isEnrolling) {
+          Enrolling...
+        } @else if (hasEnrolledSuccessfully) {
+          Enrolled
+        } @else {
+          Enroll
+        }
+      </button>
+
+      @if (enrollMessage.length > 0) {
+        <p class="enroll-message" [class.error]="enrollMessageType === 'error'">
+          {{ enrollMessage }}
+        </p>
+      }
+    </div>
+
+    <div class="meta-grid">
+      <div>
+        <p class="meta-label">Category</p>
+        <p class="meta-value">{{ course.category }}</p>
+      </div>
+      <div>
+        <p class="meta-label">Lessons</p>
+        <p class="meta-value">{{ course.lessonCount }}</p>
+      </div>
+      <div>
+        <p class="meta-label">Enrollments</p>
+        <p class="meta-value">{{ course.enrollmentCount }}</p>
+      </div>
+    </div>
+  }
+</app-ui-card>

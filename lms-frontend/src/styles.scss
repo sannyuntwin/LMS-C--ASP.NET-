@@ -1,0 +1,38 @@
+:root {
+  --font-body: "Segoe UI", "Inter", sans-serif;
+  --font-heading: "Poppins", "Segoe UI", sans-serif;
+  --bg-canvas: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #1f2937;
+  --bg-sidebar-active: #34445f;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-inverse: #f8fafc;
+  --border-soft: #dbe3ee;
+  --brand: #0f766e;
+  --brand-soft: #ccfbf1;
+  --danger: #b91c1c;
+  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background:
+    radial-gradient(circle at 5% 5%, rgba(15, 118, 110, 0.18), transparent 40%),
+    radial-gradient(circle at 95% 95%, rgba(16, 185, 129, 0.16), transparent 35%),
+    var(--bg-canvas);
+  color: var(--text-primary);
+}

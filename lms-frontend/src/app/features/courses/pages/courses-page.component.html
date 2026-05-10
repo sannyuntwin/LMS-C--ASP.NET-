@@ -1,0 +1,78 @@
+<app-page-header
+  title="Courses"
+  subtitle="Catalog Workspace"
+></app-page-header>
+
+<app-ui-card>
+  <form [formGroup]="filterForm" class="filters" (ngSubmit)="onApplyFilters()">
+    <label>
+      <span>Search</span>
+      <input type="text" formControlName="search" placeholder="Course code or title" />
+    </label>
+
+    <label>
+      <span>Status</span>
+      <select formControlName="status">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status || 'All statuses' }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="actions">
+      <button class="btn primary" type="submit">Apply</button>
+      <button class="btn ghost" type="button" (click)="onClearFilters()">Reset</button>
+    </div>
+  </form>
+</app-ui-card>
+
+<app-ui-card>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Lessons</th>
+          <th>Enrollments</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (courses.length === 0) {
+          <tr>
+            <td colspan="6" class="empty">No courses match your filters.</td>
+          </tr>
+        } @else {
+          @for (course of courses; track course.id) {
+            <tr>
+              <td>{{ course.code }}</td>
+              <td>
+                <a class="title-link" [routerLink]="['/courses', course.id]">{{ course.title }}</a>
+              </td>
+              <td>{{ course.category }}</td>
+              <td>
+                <span class="status">{{ course.status }}</span>
+              </td>
+              <td>{{ course.lessonCount }}</td>
+              <td>{{ course.enrollmentCount }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    <p>Page {{ pageNumber }} of {{ totalPages }} ({{ totalItems }} total)</p>
+    <div class="pager-actions">
+      <button class="btn ghost" type="button" (click)="previousPage()" [disabled]="pageNumber === 1">
+        Previous
+      </button>
+      <button class="btn ghost" type="button" (click)="nextPage()" [disabled]="pageNumber === totalPages">
+        Next
+      </button>
+    </div>
+  </div>
+</app-ui-card>

@@ -1,0 +1,40 @@
+<app-page-header title="My Courses" subtitle="Learning Journey"></app-page-header>
+
+<app-ui-card>
+  @if (isLoading) {
+    <p class="state loading">Loading your enrolled courses...</p>
+  } @else if (errorMessage.length > 0) {
+    <p class="state error">{{ errorMessage }}</p>
+  } @else if (courses.length === 0) {
+    <p class="state empty">You are not enrolled in any courses yet.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Lessons</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of courses; track course.id) {
+            <tr>
+              <td>{{ course.code }}</td>
+              <td>
+                <a [routerLink]="['/courses', course.id]" class="title-link">{{ course.title }}</a>
+              </td>
+              <td>{{ course.category }}</td>
+              <td>
+                <span class="status">{{ course.status }}</span>
+              </td>
+              <td>{{ course.lessonCount }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-ui-card>

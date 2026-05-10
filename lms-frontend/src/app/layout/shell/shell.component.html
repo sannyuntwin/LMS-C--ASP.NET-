@@ -1,0 +1,51 @@
+<div class="shell">
+  <aside class="sidebar" [class.is-open]="isMobileNavOpen">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      LMS Console
+    </div>
+
+    <nav class="nav">
+      @for (item of navItems; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="is-active"
+          class="nav-link"
+          (click)="closeMobileNav()"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="nav-icon">{{ item.shortCode }}</span>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <button class="menu-button" type="button" (click)="toggleMobileNav()">Menu</button>
+      <div>
+        <p class="eyebrow">Frontend Foundation</p>
+        <h2>Learning Management System</h2>
+      </div>
+      <p class="api-target">API {{ apiBaseUrl }}</p>
+    </header>
+
+    @if (loading$ | async) {
+      <div class="loading-bar"></div>
+    }
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+@if (isMobileNavOpen) {
+  <button
+    class="backdrop"
+    aria-label="Close navigation"
+    type="button"
+    (click)="closeMobileNav()"
+  ></button>
+}

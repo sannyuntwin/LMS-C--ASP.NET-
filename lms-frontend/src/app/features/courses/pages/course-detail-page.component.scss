@@ -1,0 +1,102 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.8rem;
+  text-decoration: none;
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.loading {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+}
+
+.header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+}
+
+.status {
+  display: inline-block;
+  padding: 0.24rem 0.55rem;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+.code {
+  margin: 0.75rem 0 0.4rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.enroll-section {
+  margin-top: 1rem;
+}
+
+.enroll-button {
+  border-radius: 10px;
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: #fff;
+  padding: 0.53rem 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.enroll-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.enroll-message {
+  margin: 0.55rem 0 0;
+  color: var(--brand);
+}
+
+.enroll-message.error {
+  color: var(--danger);
+}
+
+.meta-grid {
+  margin-top: 0.95rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.8rem;
+}
+
+.meta-label {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.meta-value {
+  margin: 0.22rem 0 0;
+  font-weight: 700;
+}
