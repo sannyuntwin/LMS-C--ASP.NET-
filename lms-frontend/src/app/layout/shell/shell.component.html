@@ -28,16 +28,32 @@
         <p class="eyebrow">Frontend Foundation</p>
         <h2>Learning Management System</h2>
       </div>
-      <p class="api-target">API {{ apiBaseUrl }}</p>
+      <div class="auth-section">
+        @if (currentUser$ | async; as user) {
+          <div class="user-info">
+            <span class="user-name">{{ user.fullName }}</span>
+            <button class="logout-button" (click)="onLogout()">Logout</button>
+          </div>
+        } @else {
+          <div class="auth-links">
+            <a routerLink="/login" class="auth-link">Login</a>
+            <a routerLink="/register" class="auth-link">Register</a>
+          </div>
+        }
+      </div>
+      <!-- Notifications -->
+      <app-notification-bell></app-notification-bell>
     </header>
 
-    @if (loading$ | async) {
+    @if (isLoading) {
       <div class="loading-bar"></div>
     }
 
     <main class="content">
       <router-outlet></router-outlet>
     </main>
+    <!-- Toast Container -->
+    <app-toast-container></app-toast-container>
   </div>
 </div>
 

@@ -1,0 +1,111 @@
+<app-page-header title="Create Course" subtitle="Build a new learning experience"></app-page-header>
+
+<app-ui-card>
+  @if (successMessage.length > 0) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <form (ngSubmit)="onCreateCourse()">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="code">Course Code *</label>
+        <input
+          id="code"
+          type="text"
+          [(ngModel)]="createCourseRequest.code"
+          name="code"
+          placeholder="e.g., ADV-101"
+          required
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="title">Course Title *</label>
+        <input
+          id="title"
+          type="text"
+          [(ngModel)]="createCourseRequest.title"
+          name="title"
+          placeholder="e.g., Advanced Web Development"
+          required
+          [disabled]="isLoading"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        [(ngModel)]="createCourseRequest.description"
+        name="description"
+        placeholder="Describe what students will learn in this course..."
+        rows="4"
+        [disabled]="isLoading"
+      ></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="category">Category</label>
+        <input
+          id="category"
+          type="text"
+          [(ngModel)]="createCourseRequest.category"
+          name="category"
+          placeholder="e.g., Programming, Design, Business"
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select
+          id="status"
+          [(ngModel)]="createCourseRequest.status"
+          name="status"
+          [disabled]="isLoading"
+          (change)="onStatusChange($any($event.target).value)"
+        >
+          <option value="Draft">Draft</option>
+          <option value="Published">Published</option>
+          <option value="Archived">Archived</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="lessonCount">Number of Lessons</label>
+      <input
+        id="lessonCount"
+        type="number"
+        [(ngModel)]="createCourseRequest.lessonCount"
+        name="lessonCount"
+        placeholder="0"
+        min="0"
+        [disabled]="isLoading"
+      />
+    </div>
+
+    @if (errorMessage.length > 0) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="create-button" [disabled]="isLoading || successMessage.length > 0">
+        @if (isLoading) {
+          Creating Course...
+        } @else if (successMessage.length > 0) {
+          Created! Redirecting...
+        } @else {
+          Create Course
+        }
+      </button>
+    </div>
+  </form>
+</app-ui-card>

@@ -9,6 +9,8 @@ public class Lesson
     public int OrderNumber { get; set; }
     public int DurationMinutes { get; set; }
     public bool IsPreview { get; set; }
+    public string Content { get; set; } = string.Empty;
 
     public Course? Course { get; set; }
+    public ICollection<Quiz> Quizzes { get; set; } = new List<Quiz>();
 }

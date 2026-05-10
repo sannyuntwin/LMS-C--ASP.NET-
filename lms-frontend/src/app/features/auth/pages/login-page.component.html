@@ -1,0 +1,58 @@
+<section class="auth-page">
+  <div class="auth-shell">
+    <app-page-header title="Login" subtitle="Sign in to your account"></app-page-header>
+
+    <app-ui-card>
+      <form (ngSubmit)="onLogin()">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            [(ngModel)]="loginRequest.email"
+            name="email"
+            placeholder="Enter your email"
+            required
+            [disabled]="isLoading"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            [(ngModel)]="loginRequest.password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            [disabled]="isLoading"
+          />
+        </div>
+
+        @if (errorMessage.length > 0) {
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="login-button" [disabled]="isLoading">
+            @if (isLoading) {
+              Signing in...
+            } @else {
+              Sign In
+            }
+          </button>
+        </div>
+
+        <div class="form-footer">
+          <p>
+            Don't have an account? 
+            <a routerLink="/register" class="link">Register here</a>
+          </p>
+        </div>
+      </form>
+    </app-ui-card>
+  </div>
+</section>

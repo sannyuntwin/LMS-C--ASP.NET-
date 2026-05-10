@@ -1,0 +1,17 @@
+<div class="toast-container">
+  @for (toast of toasts; track toast.id) {
+    <div class="toast-wrapper" [class]="getToastClass(toast)">
+      <div class="toast-content">
+        <div class="toast-icon">
+          {{ getToastIcon(toast) }}
+        </div>
+        <div class="toast-message">
+          <div class="toast-title">{{ toast.title }}</div>
+          <div class="toast-text">{{ toast.message }}</div>
+        </div>
+        <button class="toast-close" (click)="closeToast(toast.id)">×</button>
+      </div>
+      <div class="toast-progress" [style]="{ 'animation-duration': (toast.duration || 5000) + 'ms' }"></div>
+    </div>
+  }
+</div>

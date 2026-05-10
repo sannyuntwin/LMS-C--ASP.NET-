@@ -10,4 +10,5 @@ public class Course
     public CourseStatus Status { get; set; }
     public int LessonCount { get; set; }
     public int EnrollmentCount { get; set; }
+    public int CreatedByUserId { get; set; }
 }

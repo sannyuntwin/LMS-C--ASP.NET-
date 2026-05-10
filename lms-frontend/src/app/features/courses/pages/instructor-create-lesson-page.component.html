@@ -1,0 +1,144 @@
+<app-page-header title="Create Lesson" subtitle="Add a new lesson to your course"></app-page-header>
+
+<app-ui-card>
+  @if (successMessage.length > 0) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  <form (ngSubmit)="onCreateLesson()">
+    <div class="form-group">
+      <label for="title">Lesson Title *</label>
+      <input
+        id="title"
+        type="text"
+        [(ngModel)]="createLessonRequest.title"
+        name="title"
+        placeholder="e.g., Introduction to HTML & CSS"
+        required
+        [disabled]="isLoading"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        [(ngModel)]="createLessonRequest.description"
+        name="description"
+        placeholder="Describe what students will learn in this lesson..."
+        rows="3"
+        [disabled]="isLoading"
+      ></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="orderNumber">Order Number *</label>
+        <input
+          id="orderNumber"
+          type="number"
+          [(ngModel)]="createLessonRequest.orderNumber"
+          name="orderNumber"
+          placeholder="1"
+          min="1"
+          required
+          [disabled]="isLoading"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="durationMinutes">Duration (minutes)</label>
+        <input
+          id="durationMinutes"
+          type="number"
+          [(ngModel)]="createLessonRequest.durationMinutes"
+          name="durationMinutes"
+          placeholder="30"
+          min="1"
+          [disabled]="isLoading"
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="content">Lesson Content</label>
+      <textarea
+        id="content"
+        [(ngModel)]="createLessonRequest.content"
+        name="content"
+        placeholder="Enter the full lesson content, including text, examples, and instructions..."
+        rows="8"
+        [disabled]="isLoading"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="resources">Lesson Resources (Optional)</label>
+      <input
+        id="resources"
+        type="file"
+        multiple
+        (change)="onFileSelect($event)"
+        accept=".pdf,.doc,.docx,.ppt,.pptx,.mp4,.avi,.mov,.jpg,.jpeg,.png,.gif,.zip"
+        [disabled]="isLoading"
+      />
+      <small class="file-hint">
+        Upload PDFs, documents, videos, images, or other lesson materials (max 50MB per file)
+      </small>
+      
+      @if (selectedFiles && selectedFiles.length > 0) {
+        <div class="selected-files">
+          <h4>Selected Files:</h4>
+          @for (file of selectedFiles; track file) {
+            <div class="file-item">
+              <span class="file-name">{{ file.name }}</span>
+              <span class="file-size">{{ formatFileSize(file.size) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          [(ngModel)]="createLessonRequest.isPreview"
+          name="isPreview"
+          [disabled]="isLoading"
+          (change)="onPreviewChange($any($event.target).checked)"
+        />
+        <span class="checkmark"></span>
+        Make this lesson available as a free preview
+      </label>
+    </div>
+
+    @if (errorMessage.length > 0) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @if (uploadMessage.length > 0) {
+      <div class="upload-message" [class.upload-success]="uploadMessage.includes('Successfully')">
+        {{ uploadMessage }}
+      </div>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="create-button" [disabled]="isLoading || isUploading || successMessage.length > 0">
+        @if (isLoading) {
+          Creating Lesson...
+        } @else if (isUploading) {
+          Uploading Files...
+        } @else if (successMessage.length > 0) {
+          Created! Redirecting...
+        } @else {
+          Create Lesson
+        }
+      </button>
+    </div>
+  </form>
+</app-ui-card>

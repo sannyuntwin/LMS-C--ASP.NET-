@@ -1,18 +1,41 @@
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap");
+
 :root {
-  --font-body: "Segoe UI", "Inter", sans-serif;
-  --font-heading: "Poppins", "Segoe UI", sans-serif;
-  --bg-canvas: #f4f7fb;
+  --font-body: "DM Sans", "Segoe UI", sans-serif;
+  --font-heading: "Sora", "DM Sans", sans-serif;
+
+  --bg-canvas: #f3f5fb;
   --bg-surface: #ffffff;
-  --bg-sidebar: #1f2937;
-  --bg-sidebar-active: #34445f;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-inverse: #f8fafc;
-  --border-soft: #dbe3ee;
-  --brand: #0f766e;
-  --brand-soft: #ccfbf1;
-  --danger: #b91c1c;
-  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --surface: #ffffff;
+  --surface-dark: #0b1324;
+
+  --bg-sidebar: #0f2138;
+  --bg-sidebar-active: #1c3556;
+
+  --text-primary: #12233b;
+  --text-secondary: #4f5f78;
+  --text-muted: #7a8aa2;
+  --text-inverse: #f5f8ff;
+  --text-primary-dark: #e7edfb;
+  --text-secondary-dark: #acb8cc;
+  --text-muted-dark: #8a96ad;
+
+  --border: #cfd9e8;
+  --border-soft: #dbe3ef;
+  --border-light: #e8eef8;
+  --border-dark: #2e3d56;
+  --border-light-dark: #3c4e6d;
+
+  --brand: #0b7a75;
+  --brand-soft: #d9f7f1;
+  --success: #1f9d66;
+  --success-soft: #e0f8ed;
+  --warning: #bc7a10;
+  --warning-soft: #fff2d8;
+  --danger: #bd2f4a;
+  --danger-soft: #fee6eb;
+
+  --shadow-soft: 0 14px 40px rgba(14, 31, 56, 0.1);
 }
 
 *,
@@ -31,8 +54,55 @@ body {
 body {
   font-family: var(--font-body);
   background:
-    radial-gradient(circle at 5% 5%, rgba(15, 118, 110, 0.18), transparent 40%),
-    radial-gradient(circle at 95% 95%, rgba(16, 185, 129, 0.16), transparent 35%),
+    radial-gradient(circle at 12% 8%, rgba(11, 122, 117, 0.22), transparent 35%),
+    radial-gradient(circle at 90% 2%, rgba(22, 114, 201, 0.2), transparent 32%),
+    radial-gradient(circle at 85% 88%, rgba(19, 157, 112, 0.16), transparent 30%),
     var(--bg-canvas);
   color: var(--text-primary);
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(11, 122, 117, 0.16);
+}
+
+button {
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
 }

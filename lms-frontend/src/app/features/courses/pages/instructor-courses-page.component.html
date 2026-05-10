@@ -1,0 +1,59 @@
+<app-page-header title="My Courses" subtitle="Manage courses you've created"></app-page-header>
+
+@if (isLoading) {
+  <div class="loading-container">
+    <p class="loading">Loading your courses...</p>
+  </div>
+} @else if (errorMessage.length > 0) {
+  <div class="error-container">
+    <p class="error">{{ errorMessage }}</p>
+    <button class="retry-button" (click)="loadInstructorCourses()">Retry</button>
+  </div>
+} @else if (courses.length === 0) {
+  <div class="empty-container">
+    <p class="empty">You haven't created any courses yet.</p>
+    <button class="create-button" (click)="onCreateCourse()">Create Your First Course</button>
+  </div>
+} @else {
+  <div class="courses-grid">
+    @for (course of courses; track course.id) {
+      <app-ui-card class="course-card">
+        <div class="course-header">
+          <h3 class="course-title">{{ course.title }}</h3>
+          <span class="course-status" [class.status-published]="course.status === 'Published'" 
+                [class.status-draft]="course.status === 'Draft'" 
+                [class.status-archived]="course.status === 'Archived'">
+            {{ course.status }}
+          </span>
+        </div>
+
+        <div class="course-info">
+          <p class="course-code"><strong>Code:</strong> {{ course.code }}</p>
+          <div class="course-stats">
+            <span class="stat">
+              <strong>{{ course.lessonCount }}</strong> lessons
+            </span>
+            <span class="stat">
+              <strong>{{ course.enrollmentCount }}</strong> enrolled
+            </span>
+          </div>
+        </div>
+
+        <div class="course-actions">
+          <button class="action-button view-button" (click)="onViewCourse(course.id)">
+            View Course
+          </button>
+          <button class="action-button add-lesson-button" (click)="onAddLesson(course.id)">
+            Add Lesson
+          </button>
+        </div>
+      </app-ui-card>
+    }
+  </div>
+
+  <div class="floating-action">
+    <button class="create-course-button" (click)="onCreateCourse()">
+      + Create New Course
+    </button>
+  </div>
+}

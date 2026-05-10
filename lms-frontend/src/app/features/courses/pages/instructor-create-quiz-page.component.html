@@ -1,0 +1,172 @@
+<app-page-header [title]="'Create Quiz'" [subtitle]="lesson?.title || ''"></app-page-header>
+
+@if (isLoading) {
+  <div class="loading-container">
+    <p>Loading lesson details...</p>
+  </div>
+} @else if (errorMessage && !successMessage) {
+  <div class="error-container">
+    <p>{{ errorMessage }}</p>
+    <button class="retry-button" (click)="loadLesson()">Retry</button>
+  </div>
+} @else {
+  <div class="quiz-creation-container">
+    <!-- Quiz Details Section -->
+    <app-ui-card>
+      <h3>Quiz Details</h3>
+      <form [formGroup]="quizForm" class="quiz-details-form">
+        <div class="form-group">
+          <label for="title">Quiz Title *</label>
+          <input id="title" type="text" formControlName="title" placeholder="Enter quiz title">
+          @if (quizForm.get('title')?.invalid && quizForm.get('title')?.touched) {
+            <small class="error-text">Quiz title is required (max 200 characters)</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" formControlName="description" rows="3" 
+                    placeholder="Enter quiz description (optional)"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="timeLimitMinutes">Time Limit (minutes)</label>
+            <input id="timeLimitMinutes" type="number" formControlName="timeLimitMinutes" min="0" max="180">
+            <small class="help-text">0 for no time limit</small>
+          </div>
+
+          <div class="form-group">
+            <label for="passingScore">Passing Score (%)</label>
+            <input id="passingScore" type="number" formControlName="passingScore" min="0" max="100">
+          </div>
+
+          <div class="form-group">
+            <label for="maxAttempts">Max Attempts</label>
+            <input id="maxAttempts" type="number" formControlName="maxAttempts" min="0" max="10">
+            <small class="help-text">0 for unlimited attempts</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="isPublished">
+            <span>Publish quiz immediately</span>
+          </label>
+        </div>
+      </form>
+    </app-ui-card>
+
+    <!-- Questions Section -->
+    <app-ui-card>
+      <div class="questions-header">
+        <h3>Questions</h3>
+        <button type="button" class="add-question-btn" (click)="addQuestion()">
+          + Add Question
+        </button>
+      </div>
+
+      @if (questionsForm.length === 0) {
+        <div class="no-questions">
+          <p>No questions added yet. Click "Add Question" to get started.</p>
+        </div>
+      }
+
+      <div formArrayName="questions" class="questions-list">
+        @for (questionControl of getQuestionControls(); track questionControl; let i = $index) {
+          <div class="question-card" [formGroupName]="i">
+            <div class="question-header">
+              <h4>Question {{ i + 1 }}</h4>
+              <button type="button" class="remove-question-btn" (click)="removeQuestion(i)">
+                Remove
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'question-' + i">Question Text *</label>
+              <textarea [id]="'question-' + i" formControlName="questionText" rows="3" 
+                        placeholder="Enter your question"></textarea>
+              @if (questionControl.get('questionText')?.invalid && questionControl.get('questionText')?.touched) {
+                <small class="error-text">Question text is required</small>
+              }
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label [for]="'points-' + i">Points</label>
+                <input [id]="'points-' + i" type="number" formControlName="points" min="1" max="10">
+              </div>
+
+              <div class="form-group">
+                <label [for]="'type-' + i">Question Type</label>
+                <select [id]="'type-' + i" formControlName="questionType">
+                  <option value="MultipleChoice">Multiple Choice</option>
+                  <option value="TrueFalse">True/False</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Options -->
+            <div class="options-section">
+              <div class="options-header">
+                <h5>Answer Options</h5>
+                <button type="button" class="add-option-btn" (click)="addOption(i)">
+                  + Add Option
+                </button>
+              </div>
+
+              <div formArrayName="options" class="options-list">
+                @for (optionControl of getOptionControls(i); track optionControl; let j = $index) {
+                  <div class="option-item" [formGroupName]="j">
+                    <div class="option-input-group">
+                      <input type="radio" [name]="'correct-' + i" [checked]="optionControl.get('isCorrect')?.value"
+                             (change)="setCorrectAnswer(i, j)">
+                      <input type="text" formControlName="optionText" placeholder="Option text">
+                      @if (optionControl.get('isCorrect')?.value) {
+                        <span class="correct-indicator">✓ Correct</span>
+                      }
+                    </div>
+                    @if (getOptionControls(i).length > 2) {
+                      <button type="button" class="remove-option-btn" (click)="removeOption(i, j)">
+                        Remove
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+              <small class="help-text">Select the radio button next to the correct answer</small>
+            </div>
+          </div>
+        }
+      </div>
+    </app-ui-card>
+
+    <!-- Actions -->
+    <div class="actions-section">
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="action-buttons">
+        <button type="button" class="cancel-btn" (click)="cancel()">Cancel</button>
+        <button type="button" class="save-btn" 
+                [disabled]="!isFormValid() || isSaving"
+                (click)="saveQuiz()">
+          @if (isSaving) {
+            Saving...
+          } @else {
+            Create Quiz
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

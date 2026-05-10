@@ -16,7 +16,7 @@
             <th>Title</th>
             <th>Category</th>
             <th>Status</th>
-            <th>Lessons</th>
+            <th>Progress</th>
           </tr>
         </thead>
         <tbody>
@@ -30,11 +30,74 @@
               <td>
                 <span class="status">{{ course.status }}</span>
               </td>
-              <td>{{ course.lessonCount }}</td>
+              <td>
+                <div class="progress-container">
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="course.progressPercentage"></div>
+                  </div>
+                  <div class="progress-text">
+                    @if (course.progressPercentage === 100) {
+                      Completed
+                    } @else {
+                      {{ course.completedLessons }} / {{ course.totalLessons }} lessons completed
+                    }
+                  </div>
+                </div>
+              </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+  }
+
+  <!-- Summary Section -->
+  @if (hasCourses) {
+    <div class="summary-section">
+      <div class="summary-item">
+        <span class="summary-label">Total Courses:</span>
+        <span class="summary-value">{{ courses.length }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Completed:</span>
+        <span class="summary-value">{{ completedCoursesCount }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">In Progress:</span>
+        <span class="summary-value">{{ inProgressCoursesCount }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- Certificates Section -->
+  @if (isLoadingCertificates) {
+    <app-ui-card>
+      <h3>Your Certificates</h3>
+      <p class="loading">Loading certificates...</p>
+    </app-ui-card>
+  } @else if (certificatesErrorMessage.length > 0) {
+    <app-ui-card>
+      <h3>Your Certificates</h3>
+      <p class="error">{{ certificatesErrorMessage }}</p>
+    </app-ui-card>
+  } @else if (hasCertificates) {
+    <app-ui-card>
+      <h3>Your Certificates</h3>
+      <div class="certificates-list">
+        @for (certificate of certificates; track certificate.id) {
+          <div class="certificate-item">
+            <div class="certificate-info">
+              <h4>{{ certificate.certificateNumber }}</h4>
+              <p class="course-name">{{ certificate.courseTitle }}</p>
+              <p class="issued-date">Issued: {{ formatDate(certificate.issuedAt) }}</p>
+            </div>
+            <div class="certificate-actions">
+              <button class="view-btn" (click)="viewCertificate(certificate)">View</button>
+              <button class="download-btn" (click)="downloadCertificate(certificate)">Download</button>
+            </div>
+          </div>
+        }
+      </div>
+    </app-ui-card>
   }
 </app-ui-card>

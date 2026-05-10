@@ -1,4 +1,5 @@
 using LMS.Api.Models;
+using LMS.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace LMS.Api.Data;
@@ -7,18 +8,13 @@ public static class DbSeeder
 {
     public const int DefaultStudentUserId = 1;
 
-    public static async Task SeedCoursesAsync(LmsDbContext dbContext)
+    public static async Task SeedDataAsync(LmsDbContext dbContext, IPasswordHasherService passwordHasher)
     {
-        await EnsureUsersTableAsync(dbContext);
-        await EnsureEnrollmentsTableAsync(dbContext);
-        await EnsureLessonsTableAsync(dbContext);
-        await EnsureCourseDescriptionColumnAsync(dbContext);
-        await SeedDefaultUserAsync(dbContext);
+        await SeedUsersAsync(dbContext, passwordHasher);
 
         var hasCourses = await dbContext.Courses.AnyAsync();
         if (hasCourses)
         {
-            await SeedMissingCourseDescriptionsAsync(dbContext);
             await SeedLessonsAsync(dbContext);
             return;
         }
@@ -72,139 +68,40 @@ public static class DbSeeder
         await SeedLessonsAsync(dbContext);
     }
 
-    private static async Task EnsureUsersTableAsync(LmsDbContext dbContext)
+    private static async Task SeedUsersAsync(LmsDbContext dbContext, IPasswordHasherService passwordHasher)
     {
-        const string sql = """
-            IF OBJECT_ID('Users', 'U') IS NULL
-            BEGIN
-                CREATE TABLE [Users]
-                (
-                    [Id] INT NOT NULL PRIMARY KEY,
-                    [Username] NVARCHAR(100) NOT NULL
-                )
-            END
-            """;
+        if (await dbContext.Users.AnyAsync()) return;
 
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
-    }
+        var users = new List<User>
+        {
+            new User
+            {
+                Username = "admin@lms.com",
+                Email = "admin@lms.com",
+                FullName = "System Admin",
+                Role = Role.Admin,
+                PasswordHash = passwordHasher.HashPassword("Admin123!")
+            },
+            new User
+            {
+                Username = "instructor@lms.com",
+                Email = "instructor@lms.com",
+                FullName = "John Instructor",
+                Role = Role.Instructor,
+                PasswordHash = passwordHasher.HashPassword("Instructor123!")
+            },
+            new User
+            {
+                Username = "student@lms.com",
+                Email = "student@lms.com",
+                FullName = "Jane Student",
+                Role = Role.Student,
+                PasswordHash = passwordHasher.HashPassword("Student123!")
+            }
+        };
 
-    private static async Task EnsureEnrollmentsTableAsync(LmsDbContext dbContext)
-    {
-        const string sql = """
-            IF OBJECT_ID('Enrollments', 'U') IS NULL
-            BEGIN
-                CREATE TABLE [Enrollments]
-                (
-                    [Id] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                    [CourseId] INT NOT NULL,
-                    [UserId] INT NOT NULL,
-                    [EnrolledAt] DATETIME2 NOT NULL,
-                    CONSTRAINT [FK_Enrollments_Courses_CourseId]
-                        FOREIGN KEY ([CourseId]) REFERENCES [Courses]([Id]) ON DELETE CASCADE,
-                    CONSTRAINT [FK_Enrollments_Users_UserId]
-                        FOREIGN KEY ([UserId]) REFERENCES [Users]([Id]) ON DELETE CASCADE
-                )
-            END
-
-            IF NOT EXISTS (
-                SELECT 1 FROM sys.indexes
-                WHERE name = 'IX_Enrollments_CourseId_UserId'
-                    AND object_id = OBJECT_ID('Enrollments')
-            )
-            BEGIN
-                CREATE UNIQUE INDEX [IX_Enrollments_CourseId_UserId]
-                ON [Enrollments]([CourseId], [UserId])
-            END
-            """;
-
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
-    }
-
-    private static async Task EnsureCourseDescriptionColumnAsync(LmsDbContext dbContext)
-    {
-        const string sql = """
-            IF COL_LENGTH('Courses', 'Description') IS NULL
-            BEGIN
-                ALTER TABLE Courses
-                ADD Description NVARCHAR(2000) NOT NULL
-                    CONSTRAINT DF_Courses_Description DEFAULT('')
-            END
-            """;
-
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
-    }
-
-    private static async Task SeedMissingCourseDescriptionsAsync(LmsDbContext dbContext)
-    {
-        const string sql = """
-            UPDATE Courses
-            SET Description = CASE Code
-                WHEN 'LMS-101' THEN 'Overview of platform structure, learner journeys, and content lifecycle in the LMS.'
-                WHEN 'LMS-102' THEN 'Build quizzes and assessments with scoring rules and practical evaluation strategies.'
-                WHEN 'LMS-201' THEN 'Step-by-step training path for instructors to publish courses and track learner outcomes.'
-                WHEN 'LMS-301' THEN 'Archived curriculum and governance notes for historical programs and audits.'
-                ELSE Description
-            END
-            WHERE ISNULL(Description, '') = ''
-            """;
-
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
-    }
-
-    private static async Task SeedDefaultUserAsync(LmsDbContext dbContext)
-    {
-        const string sql = """
-            IF NOT EXISTS (SELECT 1 FROM [Users] WHERE [Id] = 1)
-            BEGIN
-                DECLARE @isIdentity INT = COLUMNPROPERTY(OBJECT_ID('Users'), 'Id', 'IsIdentity');
-
-                IF @isIdentity = 1
-                BEGIN
-                    SET IDENTITY_INSERT [Users] ON;
-                    INSERT INTO [Users] ([Id], [Username]) VALUES (1, 'student.demo');
-                    SET IDENTITY_INSERT [Users] OFF;
-                END
-                ELSE
-                BEGIN
-                    INSERT INTO [Users] ([Id], [Username]) VALUES (1, 'student.demo');
-                END
-            END
-            """;
-
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
-    }
-
-    private static async Task EnsureLessonsTableAsync(LmsDbContext dbContext)
-    {
-        const string sql = """
-            IF OBJECT_ID('Lessons', 'U') IS NULL
-            BEGIN
-                CREATE TABLE [Lessons]
-                (
-                    [Id] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                    [CourseId] INT NOT NULL,
-                    [Title] NVARCHAR(200) NOT NULL,
-                    [Description] NVARCHAR(2000) NOT NULL,
-                    [OrderNumber] INT NOT NULL,
-                    [DurationMinutes] INT NOT NULL,
-                    [IsPreview] BIT NOT NULL,
-                    CONSTRAINT [FK_Lessons_Courses_CourseId]
-                        FOREIGN KEY ([CourseId]) REFERENCES [Courses]([Id]) ON DELETE CASCADE
-                )
-            END
-
-            IF NOT EXISTS (
-                SELECT 1 FROM sys.indexes
-                WHERE name = 'IX_Lessons_CourseId_OrderNumber'
-                    AND object_id = OBJECT_ID('Lessons')
-            )
-            BEGIN
-                CREATE UNIQUE INDEX [IX_Lessons_CourseId_OrderNumber]
-                ON [Lessons]([CourseId], [OrderNumber])
-            END
-            """;
-
-        await dbContext.Database.ExecuteSqlRawAsync(sql);
+        await dbContext.Users.AddRangeAsync(users);
+        await dbContext.SaveChangesAsync();
     }
 
     private static async Task SeedLessonsAsync(LmsDbContext dbContext)
@@ -232,7 +129,8 @@ public static class DbSeeder
                     Description = "Get familiar with LMS navigation, structure, and key learning workflows.",
                     OrderNumber = 1,
                     DurationMinutes = 25,
-                    IsPreview = true
+                    IsPreview = true,
+                    Content = "Welcome to the Learning Management System! In this lesson, you'll explore the main navigation elements, understand how courses are structured, and learn about the key workflows that will guide your learning journey. We'll cover the dashboard, course catalog, enrollment process, and progress tracking features that make this platform effective for modern learning."
                 },
                 new Lesson
                 {
@@ -241,7 +139,8 @@ public static class DbSeeder
                     Description = "Create a practical plan for progressing through modules and checkpoints.",
                     OrderNumber = 2,
                     DurationMinutes = 30,
-                    IsPreview = false
+                    IsPreview = false,
+                    Content = "Creating a personal learning plan is essential for success in any educational journey. This lesson will guide you through setting realistic goals, managing your time effectively, and creating milestones to track your progress. You'll learn how to balance coursework with other responsibilities and establish a routine that maximizes your learning potential."
                 },
                 new Lesson
                 {
@@ -250,7 +149,8 @@ public static class DbSeeder
                     Description = "Review progress indicators and best practices for course completion.",
                     OrderNumber = 3,
                     DurationMinutes = 28,
-                    IsPreview = false
+                    IsPreview = false,
+                    Content = "Understanding how to track your learning progress is crucial for achieving your educational goals. In this lesson, we'll explore the various progress indicators available in the LMS, learn how to interpret completion metrics, and discover best practices for maintaining momentum throughout your courses. You'll also learn how to use progress data to identify areas where you may need additional support or resources."
                 }
             ]);
         }

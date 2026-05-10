@@ -1,0 +1,145 @@
+<app-page-header title="Lesson Detail" subtitle="Catalog Workspace"></app-page-header>
+
+<app-ui-card>
+  <a class="back-link" [routerLink]="['/courses', courseId]">← Back to course</a>
+
+  @if (isLoading) {
+    <p class="loading">Loading lesson...</p>
+  } @else if (errorMessage.length > 0) {
+    <p class="error">{{ errorMessage }}</p>
+    <p class="hint">Try opening another lesson or go back to the course.</p>
+  } @else if (lesson) {
+    <div class="header">
+      <div class="lesson-info">
+        <span class="lesson-order">{{ lesson.orderNumber }}</span>
+        <h2>{{ lesson.title }}</h2>
+        @if (lesson.isPreview) {
+          <span class="preview-badge">Preview</span>
+        }
+      </div>
+      <div class="duration">
+        <span class="duration-text">⏱️ {{ lesson.durationMinutes }} min</span>
+      </div>
+    </div>
+
+    <p class="description">{{ lesson.description }}</p>
+
+    <div class="content-section">
+      <h3>Content</h3>
+      <div class="lesson-content">
+        {{ lesson.content }}
+      </div>
+    </div>
+
+    <!-- Lesson Completion Section -->
+    <div class="completion-section">
+      <button
+        class="complete-button"
+        type="button"
+        [disabled]="isCompleting || hasCompletedSuccessfully"
+        (click)="onCompleteLesson()"
+      >
+        @if (isCompleting) {
+          Completing...
+        } @else if (hasCompletedSuccessfully) {
+          Completed
+        } @else {
+          Mark as Completed
+        }
+      </button>
+
+      @if (completionMessage.length > 0) {
+        <p class="completion-message" [class.error]="completionMessageType === 'error'">
+          {{ completionMessage }}
+        </p>
+      }
+    </div>
+  }
+</app-ui-card>
+
+@if (lesson) {
+  <!-- Quiz Section -->
+  <app-ui-card>
+    <h3>Quiz</h3>
+    
+    @if (isLoadingQuiz) {
+      <p class="loading-quiz">Loading quiz information...</p>
+    } @else if (quiz) {
+      <div class="quiz-info">
+        <div class="quiz-header">
+          <h4>{{ quiz.title }}</h4>
+          <span class="quiz-status" [class.passed]="quiz.latestAttempt?.isPassed" 
+                [class.failed]="quiz.latestAttempt?.isPassed === false">
+            @if (quiz.latestAttempt?.isPassed) {
+              ✓ Passed
+            } @else if (quiz.latestAttempt) {
+              ✗ Failed
+            } @else {
+              Not Attempted
+            }
+          </span>
+        </div>
+        
+        <p class="quiz-description">{{ quiz.description }}</p>
+        
+        <div class="quiz-meta">
+          <span class="meta-item">{{ quiz.totalQuestions }} Questions</span>
+          <span class="meta-item">{{ quiz.totalPoints }} Points</span>
+          <span class="meta-item">Passing: {{ quiz.passingScore }}%</span>
+          @if (quiz.latestAttempt) {
+            <span class="meta-item latest-score">
+              Latest: {{ quiz.latestAttempt.percentage.toFixed(0) }}%
+            </span>
+          }
+        </div>
+        
+        <div class="quiz-actions">
+          <a routerLink="/courses/{{ courseId }}/lessons/{{ lessonId }}/quiz" 
+             class="take-quiz-btn">
+            @if (quiz.latestAttempt?.isPassed) {
+              Review Quiz
+            } @else {
+              Take Quiz
+            }
+          </a>
+        </div>
+      </div>
+    } @else {
+      <p class="no-quiz">No quiz available for this lesson.</p>
+    }
+  </app-ui-card>
+
+  <app-ui-card>
+    <h3>Lesson Resources</h3>
+    
+    @if (isLoadingResources) {
+      <p class="loading-resources">Loading resources...</p>
+    } @else if (resources.length === 0) {
+      <p class="no-resources">No resources available for this lesson.</p>
+    } @else {
+      <div class="resources-list">
+        @for (resource of resources; track resource.id) {
+          <div class="resource-item">
+            <div class="resource-info">
+              <h4 class="resource-name">{{ resource.originalFileName }}</h4>
+              <p class="resource-meta">
+                <span class="file-size">{{ formatFileSize(resource.fileSize) }}</span>
+                <span class="upload-date">• Uploaded {{ formatDate(resource.uploadedAt) }}</span>
+              </p>
+            </div>
+            <div class="resource-actions">
+              <a [href]="resource.downloadUrl" class="download-button" download>
+                Download
+              </a>
+              @if (canManageResources) {
+                <button class="delete-button" (click)="deleteResource(resource.id)">
+                  Delete
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </app-ui-card>
+}

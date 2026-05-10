@@ -9,19 +9,91 @@
     <p>{{ healthStatus }}</p>
   </app-ui-card>
 
+  <ng-container *ngIf="isAdmin">
+    <app-ui-card>
+      <h3>Admin Statistics</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.totalCourses || 0 }}</span>
+          <span class="stat-label">Total Courses</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.totalStudents || 0 }}</span>
+          <span class="stat-label">Total Students</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.completedLessons || 0 }}</span>
+          <span class="stat-label">Completed Lessons</span>
+        </div>
+      </div>
+    </app-ui-card>
+  </ng-container>
+
+  <ng-container *ngIf="isInstructor">
+    <app-ui-card>
+      <h3>Instructor Statistics</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.totalCourses || 0 }}</span>
+          <span class="stat-label">My Courses</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.totalStudents || 0 }}</span>
+          <span class="stat-label">Total Students</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.completedLessons || 0 }}</span>
+          <span class="stat-label">Lessons Completed</span>
+        </div>
+      </div>
+    </app-ui-card>
+  </ng-container>
+
+  <ng-container *ngIf="isStudent">
+    <app-ui-card>
+      <h3>Student Statistics</h3>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.enrolledCourses || 0 }}</span>
+          <span class="stat-label">Enrolled Courses</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ (dashboardStats$ | async)?.completedLessons || 0 }}</span>
+          <span class="stat-label">Completed Lessons</span>
+        </div>
+      </div>
+    </app-ui-card>
+  </ng-container>
+
   <app-ui-card>
-    <h3>Frontend Baseline</h3>
-    <p>
-      Routing, layout shell, reusable cards, and shared page header are now ready for
-      feature work.
-    </p>
+    <h3>Recent Activity</h3>
+    <div class="activity-list">
+      <div *ngFor="let activity of (dashboardStats$ | async)?.recentActivity || []" class="activity-item">
+        <span class="activity-type">{{ activity.type }}</span>
+        <span class="activity-description">{{ activity.description }}</span>
+        <span class="activity-time">{{ activity.timestamp | date:'short' }}</span>
+      </div>
+      <div *ngIf="!(dashboardStats$ | async)?.recentActivity?.length" class="no-activity">
+        No recent activity
+      </div>
+    </div>
   </app-ui-card>
 
   <app-ui-card>
-    <h3>Development Notes</h3>
-    <p>
-      This is intentionally an initial structure only. Business features can now be
-      added page-by-page.
-    </p>
+    <h3>Quick Actions</h3>
+    <div class="actions-grid">
+      <ng-container *ngIf="isAdmin">
+        <button class="action-button" routerLink="/users">Manage Users</button>
+        <button class="action-button" routerLink="/courses">View All Courses</button>
+      </ng-container>
+      <ng-container *ngIf="isInstructor">
+        <button class="action-button" routerLink="/instructor/courses">My Courses</button>
+        <button class="action-button" routerLink="/instructor/courses/create">Create Course</button>
+      </ng-container>
+      <ng-container *ngIf="isStudent">
+        <button class="action-button" routerLink="/courses">Browse Courses</button>
+        <button class="action-button" routerLink="/my-courses">My Courses</button>
+      </ng-container>
+    </div>
   </app-ui-card>
 </div>

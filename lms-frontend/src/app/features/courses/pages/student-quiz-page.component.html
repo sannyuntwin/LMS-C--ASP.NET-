@@ -1,0 +1,176 @@
+<app-page-header [title]="lesson?.title || 'Quiz'" [subtitle]="quiz?.title || ''"></app-page-header>
+
+@if (isLoading) {
+  <div class="loading-container">
+    <p>Loading quiz...</p>
+  </div>
+} @else if (errorMessage && !quizResult) {
+  <div class="error-container">
+    <p>{{ errorMessage }}</p>
+    <button class="retry-button" (click)="loadLessonAndQuiz()">Retry</button>
+    <button class="back-button" (click)="navigateToLesson()">Back to Lesson</button>
+  </div>
+} @else if (!quiz) {
+  <div class="no-quiz-container">
+    <p>No quiz available for this lesson.</p>
+    <button class="back-button" (click)="navigateToLesson()">Back to Lesson</button>
+  </div>
+} @else if (quizResult) {
+  <!-- Quiz Results -->
+  <div class="quiz-results-container">
+    <app-ui-card>
+      <h3>Quiz Results</h3>
+      <div class="results-summary">
+        <div class="score-circle" [class.passed]="quizResult.isPassed" [class.failed]="!quizResult.isPassed">
+          <div class="score-percentage">{{ quizResult.percentage.toFixed(0) }}%</div>
+          <div class="score-label">{{ quizResult.isPassed ? 'PASSED' : 'FAILED' }}</div>
+        </div>
+        
+        <div class="results-details">
+          <div class="result-item">
+            <span class="label">Score:</span>
+            <span class="value">{{ quizResult.score }}/{{ quizResult.totalPoints }}</span>
+          </div>
+          <div class="result-item">
+            <span class="label">Correct Answers:</span>
+            <span class="value">{{ quizResult.correctAnswers }}/{{ quizResult.totalQuestions }}</span>
+          </div>
+          <div class="result-item">
+            <span class="label">Time Taken:</span>
+            <span class="value">{{ formatDate(quizResult.completedAt) }}</span>
+          </div>
+          <div class="result-item" [class.attempts-remaining]="quizResult.canRetake">
+            <span class="label">Attempts Remaining:</span>
+            <span class="value">{{ quizResult.attemptsRemaining }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="answer-review">
+        <h4>Answer Review</h4>
+        @for (answer of quizResult.answers; track answer.questionId; let i = $index) {
+          <div class="answer-item" [class.correct]="answer.isCorrect" [class.incorrect]="!answer.isCorrect">
+            <div class="question-text">
+              <strong>Question {{ i + 1 }}:</strong> {{ answer.questionText }}
+            </div>
+            <div class="answer-details">
+              <div class="your-answer">
+                <span class="label">Your Answer:</span>
+                <span class="value">{{ answer.selectedOptionText || answer.textAnswer || 'Not answered' }}</span>
+              </div>
+              <div class="points">
+                <span class="label">Points:</span>
+                <span class="value">{{ answer.pointsEarned }}/{{ answer.pointsPossible }}</span>
+              </div>
+            </div>
+            <div class="status-indicator">
+              @if (answer.isCorrect) {
+                <span class="correct-icon">✓ Correct</span>
+              } @else {
+                <span class="incorrect-icon">✗ Incorrect</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="results-actions">
+        <button class="back-btn" (click)="navigateToLesson()">Back to Lesson</button>
+        @if (quizResult.canRetake) {
+          <button class="retake-btn" (click)="retakeQuiz()">Retake Quiz</button>
+        }
+      </div>
+    </app-ui-card>
+  </div>
+} @else {
+  <!-- Quiz Taking Interface -->
+  <div class="quiz-taking-container">
+    <!-- Quiz Info Header -->
+    <app-ui-card>
+      <div class="quiz-header">
+        <div class="quiz-info">
+          <h3>{{ quiz.title }}</h3>
+          <p class="quiz-description">{{ quiz.description }}</p>
+          <div class="quiz-meta">
+            <span class="meta-item">{{ quiz.totalQuestions }} Questions</span>
+            <span class="meta-item">{{ quiz.totalPoints }} Points</span>
+            <span class="meta-item">Passing: {{ quiz.passingScore }}%</span>
+            @if (quiz.timeLimitMinutes > 0) {
+              <span class="meta-item time-limit" [class]="getTimeClass()">
+                Time: {{ formatTime(timeRemaining) }}
+              </span>
+            }
+          </div>
+        </div>
+        
+        @if (!attempt) {
+          <div class="quiz-actions">
+            <button class="start-btn" [disabled]="isStarting" (click)="startQuiz()">
+              @if (isStarting) {
+                Starting...
+              } @else {
+                Start Quiz
+              }
+            </button>
+          </div>
+        }
+      </div>
+    </app-ui-card>
+
+    @if (attempt) {
+      <!-- Quiz Questions -->
+      <form [formGroup]="quizForm" class="quiz-form">
+        <div formArrayName="answers" class="questions-container">
+          @for (question of quiz.questions; track question.id; let i = $index) {
+            <div class="question-card" [formGroupName]="i">
+              <div class="question-header">
+                <h4>Question {{ i + 1 }}</h4>
+                <span class="points">{{ question.points }} point{{ question.points !== 1 ? 's' : '' }}</span>
+              </div>
+              
+              <div class="question-text">
+                {{ question.questionText }}
+              </div>
+
+              <div class="options-container">
+                @for (option of question.options; track option.id; let j = $index) {
+                  <div class="option-item" 
+                       [class]="getSelectedOptionClass(i, +option.id)"
+                       (click)="selectOption(i, option.id)">
+                    <input type="radio" 
+                           [name]="'question-' + i" 
+                           [value]="option.id"
+                           [checked]="isOptionSelected(i, +option.id)"
+                           (change)="selectOption(i, option.id)">
+                    <label [for]="'option-' + i + '-' + j">{{ option.optionText }}</label>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Quiz Actions -->
+        <div class="quiz-actions-bottom">
+          @if (errorMessage) {
+            <div class="error-message">{{ errorMessage }}</div>
+          }
+          
+          <div class="action-buttons">
+            <button type="button" class="cancel-btn" (click)="navigateToLesson()">Cancel</button>
+            <button type="button" 
+                    class="submit-btn" 
+                    [disabled]="!canSubmit() || isSubmitting"
+                    (click)="submitQuiz()">
+              @if (isSubmitting) {
+                Submitting...
+              } @else {
+                Submit Quiz
+              }
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+  </div>
+}

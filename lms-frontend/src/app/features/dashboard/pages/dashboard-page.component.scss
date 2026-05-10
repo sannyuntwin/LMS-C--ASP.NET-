@@ -1,13 +1,131 @@
 .grid {
   display: grid;
-  gap: 0.9rem;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1rem 0.95rem;
+  min-height: 104px;
+  background: linear-gradient(145deg, #fbfdff, #f3f8ff);
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+
+  .stat-number {
+    font-size: clamp(1.55rem, 1.1rem + 1vw, 2rem);
+    font-weight: 700;
+    color: var(--brand);
+    margin-bottom: 0.38rem;
+    line-height: 1.1;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+}
+
+.activity-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.78rem 0.65rem;
+  border-bottom: 1px solid var(--border-light);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .activity-type {
+    font-weight: 600;
+    color: var(--brand);
+    text-transform: uppercase;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    min-width: 70px;
+  }
+
+  .activity-description {
+    flex: 1;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+  }
+
+  .activity-time {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+}
+
+.no-activity {
+  padding: 1.8rem 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.action-button {
+  padding: 0.82rem 0.95rem;
+  background: linear-gradient(125deg, var(--brand), #1579aa);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  box-shadow: 0 9px 20px rgba(15, 97, 147, 0.25);
+  transition: background-color 0.2s, box-shadow 0.2s;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+
+  &:hover {
+    box-shadow: 0 11px 24px rgba(15, 97, 147, 0.32);
+  }
+
+  &:active {
+    box-shadow: 0 6px 16px rgba(15, 97, 147, 0.22);
+  }
 }
 
 h3 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.42rem;
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 p {

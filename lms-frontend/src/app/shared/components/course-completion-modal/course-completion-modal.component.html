@@ -1,0 +1,79 @@
+@if (isVisible) {
+  <div class="modal-overlay" (click)="onClose()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <app-ui-card class="completion-modal">
+        <div class="modal-header">
+          <button class="close-button" (click)="onClose()">×</button>
+        </div>
+
+        <div class="celebration-content">
+          <!-- Confetti Animation -->
+          <div class="confetti-container">
+            @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
+              <div class="confetti" [style.animation-delay]="'${i * 0.1}s'"></div>
+            }
+          </div>
+
+          <!-- Trophy Icon -->
+          <div class="trophy-container">
+            <div class="trophy-icon">🏆</div>
+            <div class="sparkles">
+              <div class="sparkle sparkle-1">✨</div>
+              <div class="sparkle sparkle-2">⭐</div>
+              <div class="sparkle sparkle-3">✨</div>
+              <div class="sparkle sparkle-4">⭐</div>
+            </div>
+          </div>
+
+          <!-- Completion Message -->
+          <div class="completion-message">
+            <h2 class="celebration-title">Congratulations! 🎉</h2>
+            <p class="course-name">{{ courseTitle }}</p>
+            <p class="course-code">{{ courseCode }}</p>
+            <p class="completion-text">You have successfully completed this course!</p>
+          </div>
+
+          <!-- Certificate Section -->
+          @if (certificate) {
+            <div class="certificate-section">
+              <div class="certificate-preview">
+                <div class="certificate-icon">📜</div>
+                <div class="certificate-info">
+                  <h3>Your Certificate is Ready!</h3>
+                  <p class="certificate-number">{{ certificate.certificateNumber }}</p>
+                  <p class="issued-date">Issued on {{ formatDate(certificate.issuedAt) }}</p>
+                </div>
+              </div>
+
+              <div class="certificate-actions">
+                <button class="view-btn" (click)="onViewCertificate()">
+                  <span class="btn-icon">👁️</span>
+                  View Certificate
+                </button>
+                <button class="download-btn" (click)="onDownloadCertificate()">
+                  <span class="btn-icon">⬇️</span>
+                  Download PDF
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="generating-section">
+              <div class="loading-spinner"></div>
+              <p>Generating your certificate...</p>
+            </div>
+          }
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button class="continue-btn" (click)="onClose()">
+              Continue Learning
+            </button>
+            <a routerLink="/my-certificates" class="certificates-btn">
+              View All Certificates
+            </a>
+          </div>
+        </div>
+      </app-ui-card>
+    </div>
+  </div>
+}

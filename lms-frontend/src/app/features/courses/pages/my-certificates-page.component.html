@@ -1,0 +1,81 @@
+<app-page-header title="My Certificates" subtitle="Your earned course completion certificates"></app-page-header>
+
+@if (isLoading) {
+  <div class="loading-container">
+    <p>Loading your certificates...</p>
+  </div>
+} @else if (errorMessage) {
+  <div class="error-container">
+    <p>{{ errorMessage }}</p>
+    <button class="retry-button" (click)="retry()">Retry</button>
+  </div>
+} @else if (certificates.length === 0) {
+  <div class="no-certificates-container">
+    <div class="no-certificates-content">
+      <div class="icon">🏆</div>
+      <h3>No Certificates Yet</h3>
+      <p>Complete courses to earn your certificates!</p>
+      <a routerLink="/courses" class="browse-courses-btn">Browse Courses</a>
+    </div>
+  </div>
+} @else {
+  <div class="certificates-container">
+    @for (certificate of certificates; track certificate.id) {
+      <app-ui-card class="certificate-card">
+        <div class="certificate-header">
+          <div class="certificate-info">
+            <h3>{{ certificate.courseTitle }}</h3>
+            <p class="course-code">{{ certificate.courseCode }}</p>
+            <p class="student-name">Awarded to: {{ certificate.userName }}</p>
+          </div>
+          <div class="certificate-badge">
+            <div class="badge-icon">🏆</div>
+            <span class="badge-text">Certificate</span>
+          </div>
+        </div>
+
+        <div class="certificate-details">
+          <div class="detail-item">
+            <span class="label">Certificate Number:</span>
+            <span class="value">{{ certificate.certificateNumber }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Issued Date:</span>
+            <span class="value">{{ formatDate(certificate.issuedAt) }}</span>
+          </div>
+        </div>
+
+        <div class="certificate-actions">
+          <button class="view-btn" (click)="viewCertificate(certificate)">
+            <span class="btn-icon">👁️</span>
+            View Certificate
+          </button>
+          <button class="download-btn" (click)="downloadCertificate(certificate)">
+            <span class="btn-icon">⬇️</span>
+            Download PDF
+          </button>
+        </div>
+
+        <div class="certificate-preview">
+          <div class="preview-border">
+            <div class="preview-content">
+              <div class="preview-header">
+                <h4>Certificate of Completion</h4>
+              </div>
+              <div class="preview-body">
+                <p class="preview-text">This is to certify that</p>
+                <p class="preview-name">{{ certificate.userName }}</p>
+                <p class="preview-text">has successfully completed the course</p>
+                <p class="preview-course">{{ certificate.courseTitle }}</p>
+              </div>
+              <div class="preview-footer">
+                <div class="preview-date">{{ formatDate(certificate.issuedAt) }}</div>
+                <div class="preview-number">{{ certificate.certificateNumber }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </app-ui-card>
+    }
+  </div>
+}

@@ -1,0 +1,65 @@
+<div class="notification-bell-container" (clickOutside)="closeDropdown()">
+  <!-- Notification Bell -->
+  <div class="notification-bell" (click)="toggleDropdown()">
+    <div class="bell-icon">
+      🔔
+      @if (unreadCount > 0) {
+        <div class="notification-badge">
+          {{ unreadCount > 99 ? '99+' : unreadCount }}
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Dropdown -->
+  @if (isDropdownOpen) {
+    <div class="notification-dropdown" (clickOutside)="closeDropdown()">
+      <div class="dropdown-header">
+        <h3>Notifications</h3>
+        @if (unreadCount > 0) {
+          <button class="mark-all-read-btn" (click)="markAllAsRead()">Mark all as read</button>
+        }
+      </div>
+
+      <div class="dropdown-content">
+        @if (isLoading) {
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading notifications...</p>
+          </div>
+        } @else if (notifications.length === 0) {
+          <div class="no-notifications">
+            <div class="no-notifications-icon">📭</div>
+            <p>No notifications yet</p>
+          </div>
+        } @else {
+          <div class="notifications-list">
+            @for (notification of notifications; track notification.id) {
+              <div class="notification-item" 
+                   [class]="getNotificationClass(notification)"
+                   (click)="!notification.isRead && markAsRead(notification.id)">
+                <div class="notification-icon">
+                  {{ getNotificationIcon(notification) }}
+                </div>
+                <div class="notification-content">
+                  <div class="notification-title">{{ notification.title }}</div>
+                  <div class="notification-message">{{ notification.message }}</div>
+                  <div class="notification-time">{{ notification.relativeTime }}</div>
+                </div>
+                @if (!notification.isRead) {
+                  <div class="unread-indicator"></div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="dropdown-footer">
+        <button class="view-all-btn" routerLink="/notifications" (click)="viewAllNotifications()">
+          View all notifications
+        </button>
+      </div>
+    </div>
+  }
+</div>

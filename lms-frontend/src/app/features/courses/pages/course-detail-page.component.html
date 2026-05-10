@@ -11,11 +11,48 @@
   } @else if (course) {
     <div class="header">
       <h2>{{ course.title }}</h2>
-      <span class="status">{{ course.status }}</span>
+      <div class="header-actions">
+        <span class="status">{{ course.status }}</span>
+        @if (canCreateLesson) {
+          <button class="add-lesson-button" (click)="onCreateLesson()">
+            + Add Lesson
+          </button>
+        }
+      </div>
     </div>
 
     <p class="code"><strong>Code:</strong> {{ course.code }}</p>
     <p class="description">{{ course.description }}</p>
+
+    <!-- Certificate Section -->
+    @if (isLoadingCertificate) {
+      <div class="certificate-section loading">
+        <p class="loading-text">Checking certificate status...</p>
+      </div>
+    } @else if (certificate) {
+      <div class="certificate-section earned">
+        <div class="certificate-header">
+          <div class="certificate-info">
+            <h4>🏆 Certificate Earned!</h4>
+            <p class="certificate-number">{{ certificate.certificateNumber }}</p>
+            <p class="issued-date">Issued on {{ formatDate(certificate.issuedAt) }}</p>
+          </div>
+          <div class="certificate-actions">
+            <button class="view-certificate-btn" (click)="viewCertificate()">View</button>
+            <button class="download-certificate-btn" (click)="downloadCertificate()">Download</button>
+          </div>
+        </div>
+      </div>
+    } @else if (isCourseCompleted) {
+      <div class="certificate-section completed">
+        <div class="certificate-header">
+          <div class="certificate-info">
+            <h4>🎉 Course Completed!</h4>
+            <p>Your certificate is being generated...</p>
+          </div>
+        </div>
+      </div>
+    }
 
     <div class="enroll-section">
       <button
@@ -53,6 +90,39 @@
         <p class="meta-label">Enrollments</p>
         <p class="meta-value">{{ course.enrollmentCount }}</p>
       </div>
+    </div>
+
+    <!-- Lessons Section -->
+    <div class="lessons-section">
+      <h3>Lessons</h3>
+      
+      @if (isLoadingLessons) {
+        <p class="loading">Loading lessons...</p>
+      } @else if (lessonsErrorMessage.length > 0) {
+        <p class="error">{{ lessonsErrorMessage }}</p>
+      } @else if (lessons.length === 0) {
+        <p class="empty-state">No lessons have been added yet.</p>
+      } @else {
+        <div class="lessons-list">
+          @for (lesson of lessons; track lesson.id) {
+            <div class="lesson-item">
+              <div class="lesson-header">
+                <span class="lesson-order">{{ lesson.orderNumber }}</span>
+                <a class="lesson-title-link" [routerLink]="['/courses', courseId, 'lessons', lesson.id]">
+                  <h4 class="lesson-title">{{ lesson.title }}</h4>
+                </a>
+                @if (lesson.isPreview) {
+                  <span class="preview-badge">Preview</span>
+                }
+              </div>
+              <p class="lesson-description">{{ lesson.description }}</p>
+              <div class="lesson-meta">
+                <span class="duration">⏱️ {{ lesson.durationMinutes }} min</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
     </div>
   }
 </app-ui-card>
